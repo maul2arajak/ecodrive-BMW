@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EcoDrive i3 — Simulasi Efisiensi BMW i3</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== SPLASH SCREEN ==================== -->
+  <div id="splash-screen" class="flex flex-col justify-end">
+    <img src="assets/splash-bg.jpg" alt="BMW i3 Coastal Highway" class="absolute inset-0 w-full h-full object-cover">
+    <div class="splash-overlay absolute inset-0"></div>
+
+    <div class="relative z-10 max-w-2xl w-full mx-auto px-5 pb-12 sm:pb-16 text-center space-y-6">
+      <img src="assets/logo-ecodrive.png" alt="EcoDrive i3" class="h-14 sm:h-20 mx-auto drop-shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-200 font-medium">
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>Polinomial Orde 4</span>
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>Optimum 74,87 km/h</span>
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#f59e0b]"></span>Golden Section Search</span>
+      </div>
+
+      <div class="flex items-center justify-center pt-1">
+        <button id="btn-splash-play" type="button" class="btn btn-primary px-10 py-3 text-sm sm:text-base font-bold shadow-lg">
+          Mulai Main
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-[#10141c]/95 backdrop-blur border-b border-[#2a3447]">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <button id="btn-open-splash" type="button" class="flex items-center gap-2 focus:outline-none hover:opacity-90" title="Kembali ke Splash Screen">
+        <img src="assets/logo-ecodrive.png" alt="EcoDrive i3" class="h-7 sm:h-8 w-auto">
+      </button>
+
+      <nav class="flex items-center gap-1" aria-label="Menu Utama">
+        <button id="nav-game" type="button" class="tab-btn active px-3 py-1.5 text-xs font-semibold">
+          Game
+        </button>
+        <button id="nav-gss" type="button" class="tab-btn px-3 py-1.5 text-xs font-semibold">
+          Optimasi
+        </button>
+        <button id="nav-lab" type="button" class="tab-btn px-3 py-1.5 text-xs font-semibold">
+          Data 1K
+        </button>
+        <button id="btn-mute" type="button" class="btn btn-ghost ml-1 px-2.5 py-1.5 text-[11px] mono">
+          SFX: ON
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 space-y-3">
+
+    <!-- ==================== TAB 1: GAME ==================== -->
+    <section id="view-game" class="space-y-3">
+      <div id="game-stage" class="space-y-3">
+
+        <!-- Theater Mode Header -->
+        <div id="theater-topbar" class="hidden card px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img src="assets/logo-ecodrive.png" alt="EcoDrive i3" class="h-6 w-auto">
+            <span class="text-xs text-slate-400 mono hidden sm:inline">Target optimum: 74,87 km/h</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-theater-start" type="button" class="btn btn-primary px-3 py-1.5 text-xs">Mulai</button>
+            <button id="btn-theater-reset" type="button" class="btn btn-ghost px-3 py-1.5 text-xs">Reset</button>
+            <button id="btn-theater-close" type="button" class="btn btn-danger px-3 py-1.5 text-xs">Tutup</button>
+          </div>
+        </div>
+
+        <!-- Compact Action & Telemetry Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          <div class="card p-2.5">
+            <p class="text-[11px] text-slate-400">Kecepatan</p>
+            <p class="text-base sm:text-lg font-bold text-white mono leading-tight"><span id="hud-speed">55.0</span> <span class="text-[11px] font-normal text-slate-400">km/h</span></p>
+          </div>
+          <div class="card p-2.5">
+            <p class="text-[11px] text-slate-400">Energi</p>
+            <p class="text-base sm:text-lg font-bold text-[#f59e0b] mono leading-tight"><span id="hud-energy">188.4</span> <span class="text-[11px] font-normal text-slate-400">Wh/km</span></p>
+          </div>
+          <div class="card p-2.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">Baterai</span>
+              <span id="hud-bat-pct" class="font-semibold text-[#22c55e] mono">100%</span>
+            </div>
+            <p class="text-sm font-bold text-white mono"><span id="hud-bat-wh">3000</span> <span class="text-[10px] font-normal text-slate-400">Wh</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+              <div id="hud-bat-bar" class="h-full bg-[#22c55e] transition-all duration-100" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="card p-2.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">Jarak</span>
+              <span id="hud-dist-pct" class="font-semibold text-[#38bdf8] mono">0%</span>
+            </div>
+            <p class="text-sm font-bold text-white mono"><span id="hud-dist">0.00</span> <span class="text-[10px] font-normal text-slate-400">/ 15 km</span></p>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+              <div id="hud-dist-bar" class="h-full bg-[#38bdf8] transition-all duration-100" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="card p-2.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-400">Salip</span>
+              <span id="hud-dodged" class="font-bold text-white mono">0</span>
+            </div>
+            <span id="hud-zone-badge" class="inline-block text-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              Cukup Hemat
+            </span>
+          </div>
+          <div class="card p-2 flex sm:flex-col justify-center gap-1.5">
+            <button id="btn-game-start" type="button" class="btn btn-primary flex-1 py-1.5 px-2.5 text-xs">
+              Mulai
+            </button>
+            <div class="flex gap-1.5">
+              <button id="btn-game-reset" type="button" class="btn btn-ghost flex-1 py-1 px-2 text-[11px]">Reset</button>
+              <button id="btn-game-expand" type="button" class="btn btn-ghost flex-1 py-1 px-2 text-[11px]">Layar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Road Canvas + Live Curve -->
+        <div id="game-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-8 card overflow-hidden flex flex-col">
+            <div id="gameCanvasWrap" class="relative w-full h-64 sm:h-[340px] bg-[#141a24]">
+              <canvas id="gameCanvas"></canvas>
+
+              <!-- Finish / Game Over Modal -->
+              <div id="game-modal" class="hidden absolute inset-0 bg-[#0d1118]/85 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+                <div class="card max-w-xs w-full p-5 text-center space-y-3.5">
+                  <div id="modal-rank-badge" class="w-12 h-12 mx-auto rounded-xl bg-[#22c55e]/15 border border-[#22c55e] text-[#22c55e] text-2xl font-bold mono flex items-center justify-center">
+                    S
+                  </div>
+                  <div>
+                    <h3 id="modal-title" class="text-base font-bold text-white">Finis!</h3>
+                    <p id="modal-desc" class="text-xs text-slate-400 mt-1"></p>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-left card-subtle p-2.5 text-[11px] mono">
+                    <div>
+                      <p class="text-slate-400">Rata-rata</p>
+                      <p id="modal-avg-e" class="text-sm font-bold text-[#f59e0b]">-</p>
+                    </div>
+                    <div>
+                      <p class="text-slate-400">Optimum</p>
+                      <p class="text-sm font-bold text-[#22c55e]">176.09 Wh/km</p>
+                    </div>
+                    <div>
+                      <p class="text-slate-400">Baterai</p>
+                      <p id="modal-bat-left" class="text-sm font-bold text-[#38bdf8]">-</p>
+                    </div>
+                    <div>
+                      <p class="text-slate-400">Disalip</p>
+                      <p id="modal-dodged-out" class="text-sm font-bold text-white">-</p>
+                    </div>
+                  </div>
+                  <div class="flex gap-2 justify-center">
+                    <button id="modal-replay" type="button" class="btn btn-primary flex-1 py-2 text-xs">Main Lagi</button>
+                    <button id="modal-goto-gss" type="button" class="btn btn-ghost flex-1 py-2 text-xs">Optimasi</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simple Gamepad Controls -->
+            <div class="p-3 bg-[#141a24] border-t border-[#2a3447] space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-lane-up" type="button" class="btn btn-ghost min-h-[40px] px-3.5 text-xs select-none">&#9650; Atas</button>
+                  <button id="btn-lane-down" type="button" class="btn btn-ghost min-h-[40px] px-3.5 text-xs select-none">&#9660; Bawah</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-brake" type="button" class="btn btn-danger min-h-[40px] px-3.5 text-xs select-none">Rem</button>
+                  <button id="btn-gas" type="button" class="btn btn-accent min-h-[40px] px-3.5 text-xs select-none">Gas</button>
+                  <button id="btn-auto-opt" type="button" class="btn btn-ghost min-h-[40px] px-3 text-xs mono text-[#22c55e]">Auto 75: OFF</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] text-slate-400 mono">Speed</span>
+                <input id="game-speed-slider" type="range" min="20" max="125" step="0.5" value="55" class="w-full clean-slider cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <!-- Curve Side Panel (No LIVE badge) -->
+          <div class="lg:col-span-4 card p-3.5 flex flex-col justify-between gap-3">
+            <h2 class="text-sm font-bold text-white">Kurva Energi (Orde 4)</h2>
+
+            <div id="miniCurveWrap" class="relative h-48 sm:h-56">
+              <canvas id="miniCurveChart"></canvas>
+            </div>
+
+            <!-- 3 Simple Bullet Points -->
+            <ul class="space-y-1.5 text-xs text-slate-300 border-t border-[#2a3447] pt-2.5">
+              <li class="flex justify-between"><span class="text-[#f59e0b] font-semibold">&lt; 45 km/h</span><span class="text-slate-400">Boros beban AC</span></li>
+              <li class="flex justify-between"><span class="text-[#22c55e] font-semibold">~ 74,87 km/h</span><span class="text-slate-200 font-medium">Paling hemat</span></li>
+              <li class="flex justify-between"><span class="text-[#ef4444] font-semibold">&gt; 100 km/h</span><span class="text-slate-400">Hambatan angin</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: OPTIMASI (GSS) ==================== -->
+    <section id="view-gss" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">Golden Section Search</h2>
+          <p class="text-xs text-slate-400">Buang sisi dengan nilai <span class="mono text-slate-200">f(x)</span> lebih besar hingga konvergen.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2.5 py-1.5 rounded-lg bg-[#1f2736] border border-[#2a3447] text-xs font-semibold mono text-[#f59e0b]">
+            Skor: <span id="gss-score">0</span>
+          </span>
+          <button id="btn-gss-auto1" type="button" class="btn btn-accent px-3 py-1.5 text-xs">+1 Step</button>
+          <button id="btn-gss-runall" type="button" class="btn btn-primary px-3 py-1.5 text-xs">Jalankan (25)</button>
+          <button id="btn-gss-reset" type="button" class="btn btn-ghost px-3 py-1.5 text-xs">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-5 card p-3.5 space-y-3">
+          <div class="flex items-center justify-between text-xs mono">
+            <span class="text-[#38bdf8] font-bold">Iterasi #<span id="gss-iter-num">1</span></span>
+            <span class="text-slate-400">|b - a| = <strong id="gss-err-val" class="text-white">115.0000</strong></span>
+          </div>
+
+          <div class="card-subtle p-3 space-y-2 text-xs mono">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Interval [a, b]</span>
+              <span id="gss-interval-text" class="text-white font-semibold">[10.0000, 125.0000]</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">d = 0.618(b - a)</span>
+              <span id="gss-d-val" class="text-[#38bdf8]">71.0739</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="bg-[#171d28] rounded-lg p-2.5 border border-[#2a3447]">
+                <p class="text-[10px] text-slate-400">x1 (Kiri)</p>
+                <p id="gss-x1-val" class="text-sm font-bold text-white">53.93 km/h</p>
+                <p class="text-[#38bdf8] font-semibold mt-0.5">f(x1) = <span id="gss-fx1-val">189.77</span></p>
+              </div>
+              <div class="bg-[#171d28] rounded-lg p-2.5 border border-[#2a3447]">
+                <p class="text-[10px] text-slate-400">x2 (Kanan)</p>
+                <p id="gss-x2-val" class="text-sm font-bold text-white">81.07 km/h</p>
+                <p class="text-[#22c55e] font-semibold mt-0.5">f(x2) = <span id="gss-fx2-val">177.33</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="gss-feedback-box" class="rounded-lg p-2.5 text-xs bg-[#1f2736] border border-[#2a3447] text-slate-300">
+            Pilih sisi yang lebih boros untuk dibuang.
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-cut-left" type="button" class="btn btn-accent py-2.5 text-xs">Buang Kiri</button>
+            <button id="btn-cut-right" type="button" class="btn btn-primary py-2.5 text-xs">Buang Kanan</button>
+          </div>
+
+          <div id="gss-converged-card" class="hidden rounded-lg p-3 bg-[#22c55e]/10 border border-[#22c55e]/40 text-xs text-slate-200 space-y-1 mono">
+            <p class="font-bold text-[#22c55e]">Konvergen (25 iterasi)</p>
+            <p>GSS: <strong id="gss-final-x">74.8681 km/h</strong> (<strong id="gss-final-y">176.09 Wh/km</strong>)</p>
+            <p class="text-slate-400">fminbnd: 74.8683 km/h (selisih 0.0002)</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 card p-3.5 space-y-2">
+          <h3 class="text-sm font-bold text-white">Penyusutan Interval [a, b]</h3>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="gssChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-[#2a3447] flex justify-between items-center">
+          <h3 class="text-xs font-bold text-white">Log Iterasi</h3>
+          <span class="text-[11px] text-slate-400 mono">Tol = 0.001</span>
+        </div>
+        <div class="overflow-x-auto max-h-48 overflow-y-auto">
+          <table class="w-full text-[11px] text-left">
+            <thead class="bg-[#1f2736] text-slate-300 sticky top-0 mono">
+              <tr>
+                <th class="px-2.5 py-1.5">K</th>
+                <th class="px-2.5 py-1.5">a</th>
+                <th class="px-2.5 py-1.5">b</th>
+                <th class="px-2.5 py-1.5">x1</th>
+                <th class="px-2.5 py-1.5">x2</th>
+                <th class="px-2.5 py-1.5">f(x1)</th>
+                <th class="px-2.5 py-1.5">f(x2)</th>
+                <th class="px-2.5 py-1.5">|b-a|</th>
+                <th class="px-2.5 py-1.5">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="gss-table-body" class="divide-y divide-[#232c3d] mono text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DATA 1K & KALKULATOR ==================== -->
+    <section id="view-lab" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">1.000 Data BMW i3 &amp; Regresi</h2>
+          <p class="text-xs text-slate-400">Bandingkan orde regresi dan uji prediksi energi.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="ord-1" type="button" class="order-btn px-3 py-1.5 text-xs font-semibold">Orde 1</button>
+          <button id="ord-2" type="button" class="order-btn px-3 py-1.5 text-xs font-semibold">Orde 2</button>
+          <button id="ord-3" type="button" class="order-btn px-3 py-1.5 text-xs font-semibold">Orde 3</button>
+          <button id="ord-4" type="button" class="order-btn active px-3 py-1.5 text-xs font-semibold">Orde 4 ★</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="lg:col-span-8 card p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="lab-model-title" class="text-sm font-bold text-white">Polinomial Orde 4</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#22c55e]/10 border border-[#22c55e]/30 text-[#22c55e] text-xs font-semibold mono">
+              RMSE = <span id="lab-rmse-val">134.9776</span> Wh/km
+            </span>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="labChart"></canvas>
+          </div>
+          <div class="card-subtle p-2.5 text-[11px] mono text-[#38bdf8] overflow-x-auto">
+            <span id="lab-equation-text"></span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 card p-3.5 space-y-3">
+          <h3 class="text-sm font-bold text-white">Kalkulator Prediksi</h3>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs mono">
+              <span class="text-slate-400">Kecepatan</span>
+              <span class="text-[#38bdf8] font-bold"><span id="calc-v-val">74.87</span> km/h</span>
+            </div>
+            <input id="calc-v-slider" type="range" min="10" max="125" step="0.1" value="74.87" class="w-full clean-slider cursor-pointer">
+            <div class="flex justify-between text-[10px] text-slate-400 mono">
+              <span>10</span>
+              <button id="calc-snap-opt" type="button" class="text-[#22c55e] font-semibold hover:underline">Opt: 74.87</button>
+              <span>125</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 mono">
+            <div class="card-subtle p-2.5">
+              <p class="text-[10px] text-slate-400">Energi</p>
+              <p class="text-base font-bold text-[#38bdf8]"><span id="calc-y-out">176.09</span> <span class="text-[10px] font-normal">Wh/km</span></p>
+            </div>
+            <div class="card-subtle p-2.5">
+              <p class="text-[10px] text-slate-400">Jarak 42.2 kWh</p>
+              <p class="text-base font-bold text-[#22c55e]"><span id="calc-range-out">239.7</span> <span class="text-[10px] font-normal">km</span></p>
+            </div>
+          </div>
+
+          <div class="card-subtle p-2.5 space-y-1 text-[11px] mono">
+            <p class="text-slate-400 font-semibold mb-1">Rincian Suku</p>
+            <div id="calc-terms-list" class="space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Data & Models -->
+  <script defer src="js/data/dataset.js"></script>
+  <script defer src="js/models/regression.js"></script>
+
+  <!-- Feature Modules -->
+  <script defer src="js/modules/audio.js"></script>
+  <script defer src="js/modules/gameRenderer.js"></script>
+  <script defer src="js/modules/game.js"></script>
+  <script defer src="js/modules/gss.js"></script>
+  <script defer src="js/modules/lab.js"></script>
+
+  <!-- App Entry Point -->
+  <script defer src="js/main.js"></script>
+</body>
+</html>

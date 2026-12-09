@@ -1,0 +1,189 @@
+:root {
+  --bg: #10141c;
+  --surface: #171d28;
+  --surface-2: #1f2736;
+  --border: #2a3447;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --eco: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+}
+
+html, body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean Automotive Surface Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.card-subtle {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Crisp Tactile Buttons */
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.08s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #22c55e;
+  color: #052e16;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #4ade80;
+}
+
+.btn-accent {
+  background: #38bdf8;
+  color: #082f49;
+}
+.btn-accent:hover:not(:disabled) {
+  background: #7dd3fc;
+}
+
+.btn-ghost {
+  background: var(--surface-2);
+  color: #e2e8f0;
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: #2a3549;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: #ffffff;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #f87171;
+}
+
+/* Navigation Tabs */
+.tab-btn {
+  color: var(--muted);
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover:not(.active) {
+  color: #ffffff;
+  background: var(--surface-2);
+}
+
+.tab-btn.active {
+  background: var(--surface-2);
+  color: #ffffff;
+  border: 1px solid #3d4c66;
+}
+
+/* Order Selector */
+.order-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.order-btn:hover:not(.active) {
+  color: #ffffff;
+  border-color: #475569;
+}
+
+.order-btn.active {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #082f49;
+}
+
+/* Splash Screen */
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0d1118;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#splash-screen.splash-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 17, 24, 0.42) 0%,
+    rgba(13, 17, 24, 0.58) 55%,
+    rgba(13, 17, 24, 0.94) 100%
+  );
+}
+
+/* Game Canvas */
+canvas#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* Theater / Fullscreen Stage */
+#game-stage.theater-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+#game-stage.theater-mode #game-grid {
+  flex: 1;
+  min-height: 0;
+}
+
+#game-stage.theater-mode #gameCanvasWrap {
+  height: clamp(300px, 56vh, 600px);
+}
+
+#game-stage.theater-mode #miniCurveWrap {
+  height: clamp(180px, 32vh, 320px);
+}
+
+input[type="range"].clean-slider {
+  accent-color: #38bdf8;
+}
